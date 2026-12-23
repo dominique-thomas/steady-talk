@@ -2,7 +2,7 @@
  * Project: Steady Talk
  * Description: Stores all dynamic data for the app, including interview questions, sample answers, company profiles, and insight tags.
  * Author: Dominique Thomas (github.com/dominique-thomas)
- * License: Shared publicly for demonstration purposes only. Reuse or redistribution not permitted without permission.
+ * Usage: Publicly accessible for demonstration and educational reference. Viewing is permitted; reuse, modification, or redistribution requires prior written permission.
  */
 // List of interview intro videos 
 const interviewerIntros = {
