@@ -2294,6 +2294,8 @@ function showAbout() {
         <br><br>
         The simulation, including all video editing, timing, and interactive flow, was designed and developed by <a href="https://www.linkedin.com/in/dominique-thomas-ab56b433/" target="_blank" title="Dominique Thomas">Dominique Thomas</a>.<br><br>
         AI avatar videos were generated using <a href="https://www.heygen.com/" target="_blank" title="HeyGen">HeyGen</a>, and gesture detection was powered by <a href="https://www.tensorflow.org/js" target="_blank" title="TensorFlow.js">TensorFlow.js</a>.
+
+        <br><br>AI tools were used as an aid during development, providing coding suggestions, troubleshooting guidance, and    workflow assistance.
       </p>
 
     `);
