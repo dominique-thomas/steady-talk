@@ -1369,6 +1369,8 @@ function startAudioCapture() {
     audioMediaRecorder.ondataavailable = e => {
         if (e.data.size > 0) recordedAudioChunks.push(e.data);
     };
+
+    audioRecordingStartTime = Date.now();
     audioMediaRecorder.start(100);
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1522,8 +1524,9 @@ function stopHeadTracking() {
         const ratio = centeredCount / total;
         if (ratio >= 0.8) headInsight = "headFocused";
         else if (ratio <= 0.5) headInsight = "headDistracted";
-    }
+    }    
     currentInterviewQuestions[currentQuestionIndex].insights.push(headInsight);
+    headTrackingResults = [];
 }
 
 // Pauses all tracking (video, audio, and head)
@@ -1656,13 +1659,14 @@ function calculateInterviewInsights(questionObj, interviewType, audioDuration = 
     // Filler word detection; 
     // Note that words like "like" and "so" can be conjunctions or connecting words
     const fillerCount = fillerWords.reduce((count, word) => {
-        return count + responseWords.filter(w => w === word).length;
+        const matches = response.match(new RegExp(`\\b${word}\\b`, "g")) || [];
+        return count + matches.length;
     }, 0);
 
     if (fillerCount >= 3) insights.push("fillerHeavy");
 
     // Check for any generic or negative phrases
-    const containsAny = (terms) => terms.some(term => response.includes(term));
+    const containsAny = (terms) => terms.some(term => new RegExp(`\\b${term}\\b`, "i").test(response));
     if (containsAny(genericPhrases)) insights.push("generic");
     if (containsAny(negativePhrases)) insights.push("negativeTone");
 
@@ -1672,7 +1676,9 @@ function calculateInterviewInsights(questionObj, interviewType, audioDuration = 
     }
 
     // Check for teamwork or learning responses 
-    const hasTeamwork = teamworkTerms.some(term => response.includes(term));
+    const hasTeamwork = teamworkTerms.some(term =>
+        term === "we" ? containsAny(["we"]) : response.includes(term)
+    );
     const hasLearning = learningTerms.some(term => response.includes(term));
 
     if (hasTeamwork) insights.push("teamwork");
@@ -1681,7 +1687,7 @@ function calculateInterviewInsights(questionObj, interviewType, audioDuration = 
     // Check for key terms that are both general- and industry-specific 
     const allKeywords = [
         ...(questionObj.keywords?.general || []),
-        ...(questionObj.keywords?.industry || [])
+        ...(questionObj.keywords?.[localStorage.getItem("userIndustry")] || [])
     ];
 
     const matchedKeywords = allKeywords.filter(keyword =>
